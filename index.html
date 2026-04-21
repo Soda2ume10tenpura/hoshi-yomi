@@ -1,0 +1,603 @@
+TEST_PASTE_123<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星詠み ― 今日の運勢占い</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "游明朝", serif;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at top, #2a1454 0%, #0b0420 60%, #000000 100%);
+    color: #f0e9ff;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* 星空背景 */
+  .stars, .stars2, .stars3 {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .stars {
+    background-image:
+      radial-gradient(1px 1px at 20px 30px, #fff, transparent),
+      radial-gradient(1px 1px at 40px 70px, #fff, transparent),
+      radial-gradient(1px 1px at 90px 40px, #fff, transparent),
+      radial-gradient(1px 1px at 130px 80px, #fff, transparent),
+      radial-gradient(1px 1px at 160px 120px, #fff, transparent),
+      radial-gradient(2px 2px at 200px 50px, #fff, transparent);
+    background-size: 250px 250px;
+    animation: twinkle 6s linear infinite;
+    opacity: 0.8;
+  }
+  .stars2 {
+    background-image:
+      radial-gradient(1px 1px at 50px 100px, #c9b8ff, transparent),
+      radial-gradient(2px 2px at 150px 200px, #fff, transparent),
+      radial-gradient(1px 1px at 250px 150px, #fff, transparent);
+    background-size: 350px 350px;
+    animation: twinkle 9s linear infinite;
+    opacity: 0.6;
+  }
+  .stars3 {
+    background-image:
+      radial-gradient(2px 2px at 80px 80px, #ffd1f7, transparent),
+      radial-gradient(1px 1px at 220px 30px, #fff, transparent);
+    background-size: 400px 400px;
+    animation: twinkle 12s linear infinite;
+    opacity: 0.5;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  /* 月 */
+  .moon {
+    position: fixed;
+    top: 40px; right: 40px;
+    width: 80px; height: 80px;
+    background: radial-gradient(circle at 30% 30%, #fff8e7, #e8d9b0);
+    border-radius: 50%;
+    box-shadow: 0 0 60px rgba(255, 240, 200, 0.6),
+                0 0 100px rgba(200, 170, 255, 0.4);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .container {
+    position: relative;
+    z-index: 2;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 60px 24px;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 2.4rem;
+    letter-spacing: 0.3em;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #fff 0%, #d9b3ff 50%, #fff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 30px rgba(217, 179, 255, 0.5);
+  }
+
+  .subtitle {
+    text-align: center;
+    font-size: 0.95rem;
+    color: #b8a6d9;
+    letter-spacing: 0.2em;
+    margin-bottom: 48px;
+  }
+
+  .card {
+    background: linear-gradient(135deg, rgba(60, 30, 120, 0.45), rgba(30, 10, 70, 0.55));
+    border: 1px solid rgba(200, 170, 255, 0.25);
+    border-radius: 20px;
+    padding: 36px 32px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    margin-bottom: 28px;
+  }
+
+  .form-group { margin-bottom: 24px; }
+
+  label {
+    display: block;
+    font-size: 0.95rem;
+    color: #d9c9ff;
+    margin-bottom: 10px;
+    letter-spacing: 0.1em;
+  }
+
+  input[type="date"] {
+    width: 100%;
+    padding: 14px 18px;
+    background: rgba(15, 5, 40, 0.7);
+    border: 1px solid rgba(180, 150, 255, 0.4);
+    border-radius: 12px;
+    color: #fff;
+    font-size: 1rem;
+    font-family: inherit;
+    outline: none;
+    transition: all 0.3s;
+    color-scheme: dark;
+  }
+  input[type="date"]:focus {
+    border-color: #c9a8ff;
+    box-shadow: 0 0 20px rgba(200, 170, 255, 0.3);
+  }
+
+  button {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #8b5cf6, #a855f7, #d946ef);
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 1.1rem;
+    font-family: inherit;
+    letter-spacing: 0.3em;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 20px rgba(139, 92, 246, 0.5);
+  }
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(168, 85, 247, 0.7);
+  }
+  button:active { transform: translateY(0); }
+
+  #result { display: none; animation: fadeIn 0.8s ease-out; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .result-date {
+    font-size: 0.9rem;
+    color: #b8a6d9;
+    letter-spacing: 0.2em;
+  }
+  .profile {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 24px 0 32px;
+    padding: 20px;
+    background: rgba(15, 5, 40, 0.4);
+    border-radius: 14px;
+    border: 1px solid rgba(200, 170, 255, 0.15);
+  }
+  .profile-item {
+    text-align: center;
+    flex: 1;
+    min-width: 100px;
+  }
+  .profile-label {
+    font-size: 0.75rem;
+    color: #b8a6d9;
+    letter-spacing: 0.15em;
+    margin-bottom: 6px;
+  }
+  .profile-value {
+    font-size: 1.2rem;
+    color: #fff;
+    font-weight: 500;
+  }
+
+  .fortune-section {
+    margin-bottom: 22px;
+    padding: 20px 22px;
+    background: rgba(25, 10, 60, 0.5);
+    border-left: 3px solid #c9a8ff;
+    border-radius: 8px;
+  }
+  .fortune-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .fortune-title-text {
+    font-size: 1.15rem;
+    color: #fff;
+    letter-spacing: 0.15em;
+  }
+  .stars-rating {
+    color: #ffd700;
+    font-size: 1rem;
+    letter-spacing: 0.1em;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+  }
+  .stars-rating .dim { color: rgba(255, 215, 0, 0.2); }
+
+  .fortune-text {
+    color: #e5d9ff;
+    line-height: 1.9;
+    font-size: 0.98rem;
+  }
+
+  .lucky-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .lucky-item {
+    background: rgba(60, 30, 120, 0.4);
+    padding: 14px;
+    border-radius: 10px;
+    text-align: center;
+  }
+  .lucky-label {
+    font-size: 0.75rem;
+    color: #b8a6d9;
+    letter-spacing: 0.15em;
+    margin-bottom: 6px;
+  }
+  .lucky-value {
+    font-size: 1.1rem;
+    color: #fff;
+  }
+  .color-swatch {
+    display: inline-block;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    vertical-align: middle;
+    margin-right: 8px;
+    border: 2px solid rgba(255,255,255,0.5);
+    box-shadow: 0 0 12px currentColor;
+  }
+
+  .back-btn {
+    margin-top: 16px;
+    background: transparent;
+    border: 1px solid rgba(200, 170, 255, 0.5);
+    box-shadow: none;
+  }
+  .back-btn:hover {
+    background: rgba(200, 170, 255, 0.1);
+    box-shadow: 0 0 20px rgba(200, 170, 255, 0.3);
+  }
+
+  footer {
+    text-align: center;
+    color: #7a6b9e;
+    font-size: 0.8rem;
+    margin-top: 40px;
+    letter-spacing: 0.15em;
+  }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 1.8rem; }
+    .card { padding: 24px 20px; }
+    .moon { width: 60px; height: 60px; top: 20px; right: 20px; }
+  }
+</style>
+</head>
+<body>
+  <div class="stars"></div>
+  <div class="stars2"></div>
+  <div class="stars3"></div>
+  <div class="moon"></div>
+
+  <div class="container">
+    <h1>星詠み</h1>
+    <p class="subtitle">― 今日のあなたの運勢を占います ―</p>
+
+    <div id="input-card" class="card">
+      <div class="form-group">
+        <label for="birthdate">生年月日を入力してください</label>
+        <input type="date" id="birthdate" min="1900-01-01" max="2026-12-31">
+      </div>
+      <button id="divine-btn">運 勢 を 占 う</button>
+    </div>
+
+    <div id="result" class="card">
+      <div class="result-header">
+        <div class="result-date" id="today-date"></div>
+      </div>
+
+      <div class="profile">
+        <div class="profile-item">
+          <div class="profile-label">星座</div>
+          <div class="profile-value" id="zodiac-sign"></div>
+        </div>
+        <div class="profile-item">
+          <div class="profile-label">運命数</div>
+          <div class="profile-value" id="life-number"></div>
+        </div>
+        <div class="profile-item">
+          <div class="profile-label">干支</div>
+          <div class="profile-value" id="eto-sign"></div>
+        </div>
+        <div class="profile-item">
+          <div class="profile-label">九星</div>
+          <div class="profile-value" id="kyusei-sign"></div>
+        </div>
+      </div>
+
+      <div class="fortune-section">
+        <div class="fortune-title">
+          <span class="fortune-title-text">◆ 総合運</span>
+          <span class="stars-rating" id="overall-stars"></span>
+        </div>
+        <div class="fortune-text" id="overall-text"></div>
+      </div>
+
+      <div class="fortune-section">
+        <div class="fortune-title">
+          <span class="fortune-title-text">◆ 恋愛運</span>
+          <span class="stars-rating" id="love-stars"></span>
+        </div>
+        <div class="fortune-text" id="love-text"></div>
+      </div>
+
+      <div class="fortune-section">
+        <div class="fortune-title">
+          <span class="fortune-title-text">◆ 仕事運</span>
+          <span class="stars-rating" id="work-stars"></span>
+        </div>
+        <div class="fortune-text" id="work-text"></div>
+      </div>
+
+      <div class="fortune-section">
+        <div class="fortune-title">
+          <span class="fortune-title-text">◆ 今日のラッキー</span>
+        </div>
+        <div class="lucky-grid">
+          <div class="lucky-item">
+            <div class="lucky-label">ラッキーカラー</div>
+            <div class="lucky-value" id="lucky-color"></div>
+          </div>
+          <div class="lucky-item">
+            <div class="lucky-label">ラッキーアイテム</div>
+            <div class="lucky-value" id="lucky-item"></div>
+          </div>
+          <div class="lucky-item">
+            <div class="lucky-label">ラッキーナンバー</div>
+            <div class="lucky-value" id="lucky-number"></div>
+          </div>
+          <div class="lucky-item">
+            <div class="lucky-label">ラッキー方角</div>
+            <div class="lucky-value" id="lucky-direction"></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="back-btn" id="back-btn">もう一度占う</button>
+    </div>
+
+    <footer>✦ 星々があなたを導きます ✦</footer>
+  </div>
+
+<script>
+  // ===== 占いロジック =====
+
+  // 星座判定
+  function getZodiac(month, day) {
+    const zodiacs = [
+      { name: "山羊座", icon: "♑", start: [12, 22], end: [1, 19] },
+      { name: "水瓶座", icon: "♒", start: [1, 20],  end: [2, 18] },
+      { name: "魚座",   icon: "♓", start: [2, 19],  end: [3, 20] },
+      { name: "牡羊座", icon: "♈", start: [3, 21],  end: [4, 19] },
+      { name: "牡牛座", icon: "♉", start: [4, 20],  end: [5, 20] },
+      { name: "双子座", icon: "♊", start: [5, 21],  end: [6, 21] },
+      { name: "蟹座",   icon: "♋", start: [6, 22],  end: [7, 22] },
+      { name: "獅子座", icon: "♌", start: [7, 23],  end: [8, 22] },
+      { name: "乙女座", icon: "♍", start: [8, 23],  end: [9, 22] },
+      { name: "天秤座", icon: "♎", start: [9, 23],  end: [10, 23] },
+      { name: "蠍座",   icon: "♏", start: [10, 24], end: [11, 22] },
+      { name: "射手座", icon: "♐", start: [11, 23], end: [12, 21] },
+    ];
+    for (const z of zodiacs) {
+      if (z.name === "山羊座") {
+        if ((month === 12 && day >= 22) || (month === 1 && day <= 19)) return z;
+      } else {
+        if ((month === z.start[0] && day >= z.start[1]) ||
+            (month === z.end[0] && day <= z.end[1])) return z;
+      }
+    }
+    return zodiacs[0];
+  }
+
+  // 運命数（数秘術）
+  function getLifePathNumber(y, m, d) {
+    const digits = (y + "" + m + "" + d).split("").map(Number);
+    let sum = digits.reduce((a, b) => a + b, 0);
+    while (sum > 9 && sum !== 11 && sum !== 22 && sum !== 33) {
+      sum = (sum + "").split("").map(Number).reduce((a, b) => a + b, 0);
+    }
+    return sum;
+  }
+
+  // 干支
+  function getEto(year) {
+    const eto = ["申","酉","戌","亥","子","丑","寅","卯","辰","巳","午","未"];
+    // 1900年 = 子年
+    const index = ((year - 1900) % 12 + 12) % 12;
+    const mapTo = ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+    return mapTo[index];
+  }
+
+  // 九星気学（本命星）
+  function getKyusei(year) {
+    // 立春(2月4日頃)より前は前年扱いだが簡易版
+    const sum = (year + "").split("").map(Number).reduce((a,b)=>a+b,0);
+    let s = sum;
+    while (s >= 10) s = (s+"").split("").map(Number).reduce((a,b)=>a+b,0);
+    let n = 11 - s;
+    if (n > 9) n -= 9;
+    if (n < 1) n += 9;
+    const kyusei = {
+      1: "一白水星", 2: "二黒土星", 3: "三碧木星",
+      4: "四緑木星", 5: "五黄土星", 6: "六白金星",
+      7: "七赤金星", 8: "八白土星", 9: "九紫火星"
+    };
+    return kyusei[n] || "一白水星";
+  }
+
+  // 日付+生年月日のシード乱数
+  function seededRandom(seed) {
+    let x = Math.sin(seed) * 10000;
+    return x - Math.floor(x);
+  }
+  function pickFromSeed(arr, seed) {
+    return arr[Math.floor(seededRandom(seed) * arr.length)];
+  }
+  function starsFromSeed(seed) {
+    return Math.floor(seededRandom(seed) * 5) + 1;
+  }
+  function renderStars(n) {
+    let html = "";
+    for (let i = 0; i < 5; i++) {
+      html += i < n ? "★" : "<span class='dim'>★</span>";
+    }
+    return html;
+  }
+
+  // 運勢メッセージ
+  const overallTexts = [
+    "今日は星々があなたに微笑む一日。新しい挑戦に踏み出すのに最適な日です。直感を信じて進めば、思わぬ幸運に出会えるでしょう。",
+    "穏やかな流れに身を任せる日。急がず焦らず、自分のペースを大切にしてください。午後からは運気が上昇していきます。",
+    "心の奥底にある想いが形になる日。素直な気持ちで人と接することで、大切なつながりが深まります。",
+    "変化の兆しが見える一日。小さな違和感にこそヒントが隠れています。注意深く周囲を観察してみましょう。",
+    "エネルギーに満ちた素晴らしい日。あなたの輝きが周囲を照らします。積極的に行動することで運が開けます。",
+    "静かに内省するのに向いた日。読書や瞑想など、一人の時間を大切にすると、新たな気づきが得られるでしょう。",
+    "金運にも恵まれる吉日。ただし衝動買いは禁物。長く愛せるものに投資すると後々の幸運につながります。",
+    "人との縁が広がる日。思いがけない出会いが、あなたの人生を豊かにする予感。笑顔を忘れずに。",
+  ];
+  const loveTexts = [
+    "大切な人との絆が深まる日。素直な言葉が相手の心に届きます。パートナーがいる方はサプライズを用意すると◎。",
+    "新しい出会いの予感。いつもと違う場所に足を運んでみて。運命の糸が静かに紡がれています。",
+    "片思いの人はアプローチの好機。相手の好きなものをさりげなくリサーチしておくと会話が弾みます。",
+    "恋愛運は穏やかな日。無理に進展を求めず、今ある関係を大切にすることで愛が深まります。",
+    "過去の縁が再び動き出す気配。懐かしい人からの連絡があるかも。心を開いて受け止めてみて。",
+    "自分磨きが恋を呼ぶ日。外見よりも内面の輝きに注目。好きなことに夢中になる姿が魅力的に映ります。",
+    "ロマンチックな演出が成功する日。星空を眺められる場所でのデートが特におすすめです。",
+    "誤解が解ける暗示。相手の言葉を最後まで聞く姿勢が、関係修復の鍵となります。",
+  ];
+  const workTexts = [
+    "集中力が冴えわたる日。重要な判断や企画書の作成に最適。午前中に大事な仕事を片付けましょう。",
+    "チームワークが鍵となる日。一人で抱え込まず、仲間に相談することで新しい解決策が見えてきます。",
+    "コツコツ積み上げてきた努力が評価される予感。上司や取引先からの嬉しい知らせがあるかも。",
+    "クリエイティブな発想が光る日。アイデアを書き留めておくと、後で大きなプロジェクトに発展します。",
+    "慎重さが吉と出る日。契約書やメールは送信前に必ず見直しを。細部への注意が信頼を生みます。",
+    "プレゼンや交渉事に強い日。自信を持って臨めば、あなたの言葉に力が宿ります。",
+    "学びのチャンスが訪れる日。新しいスキルや知識に触れることで、キャリアの扉が開きます。",
+    "人脈が広がる一日。名刺交換やSNSでのやり取りから、未来の仕事につながる種が生まれます。",
+  ];
+  const luckyColors = [
+    { name: "ラベンダー", hex: "#c9a8ff" },
+    { name: "ゴールド",   hex: "#ffd700" },
+    { name: "ネイビー",   hex: "#2a3f7a" },
+    { name: "ローズピンク", hex: "#ff9ec7" },
+    { name: "エメラルド", hex: "#50c878" },
+    { name: "サファイア", hex: "#0f52ba" },
+    { name: "パールホワイト", hex: "#f5f5f5" },
+    { name: "アメジスト", hex: "#9966cc" },
+    { name: "シルバー",   hex: "#c0c0c0" },
+    { name: "ターコイズ", hex: "#40e0d0" },
+    { name: "コーラル",   hex: "#ff7f50" },
+    { name: "アイボリー", hex: "#fffff0" },
+  ];
+  const luckyItems = [
+    "アロマキャンドル", "天然石のブレスレット", "革の手帳", "万年筆",
+    "観葉植物", "お気に入りのマグカップ", "シルクのスカーフ",
+    "アンティークな鏡", "ハーブティー", "ポケット天文書", "ヘッドフォン",
+    "手書きの日記", "フラワーアレンジメント", "香水", "銀のアクセサリー",
+    "スノードーム", "星座モチーフのピアス", "和菓子", "紅茶", "懐中時計"
+  ];
+  const directions = ["北", "北東", "東", "南東", "南", "南西", "西", "北西"];
+
+  // ===== メイン処理 =====
+  const btn = document.getElementById("divine-btn");
+  const backBtn = document.getElementById("back-btn");
+  const inputCard = document.getElementById("input-card");
+  const resultCard = document.getElementById("result");
+
+  btn.addEventListener("click", () => {
+    const input = document.getElementById("birthdate").value;
+    if (!input) {
+      alert("生年月日を入力してください");
+      return;
+    }
+
+    const [y, m, d] = input.split("-").map(Number);
+    const today = new Date();
+    const todaySeedBase = today.getFullYear() * 10000 + (today.getMonth()+1) * 100 + today.getDate();
+    const birthSeedBase = y * 10000 + m * 100 + d;
+
+    // 各運勢ごとにシードを変えてバリエーションを出す
+    const seedOverall = todaySeedBase + birthSeedBase;
+    const seedLove    = todaySeedBase + birthSeedBase * 3 + 7;
+    const seedWork    = todaySeedBase + birthSeedBase * 5 + 13;
+    const seedColor   = todaySeedBase + birthSeedBase * 7 + 17;
+    const seedItem    = todaySeedBase + birthSeedBase * 11 + 19;
+    const seedNum     = todaySeedBase + birthSeedBase * 13 + 23;
+    const seedDir     = todaySeedBase + birthSeedBase * 17 + 29;
+
+    // プロフィール
+    const zodiac = getZodiac(m, d);
+    const lifeNum = getLifePathNumber(y, m, d);
+    const eto = getEto(y);
+    const kyusei = getKyusei(y);
+
+    document.getElementById("zodiac-sign").textContent = zodiac.icon + " " + zodiac.name;
+    document.getElementById("life-number").textContent = lifeNum;
+    document.getElementById("eto-sign").textContent = eto + "年";
+    document.getElementById("kyusei-sign").textContent = kyusei;
+
+    // 日付表示
+    const dateStr = `${today.getFullYear()}年 ${today.getMonth()+1}月 ${today.getDate()}日 の運勢`;
+    document.getElementById("today-date").textContent = dateStr;
+
+    // 運勢
+    document.getElementById("overall-stars").innerHTML = renderStars(starsFromSeed(seedOverall));
+    document.getElementById("overall-text").textContent = pickFromSeed(overallTexts, seedOverall);
+
+    document.getElementById("love-stars").innerHTML = renderStars(starsFromSeed(seedLove));
+    document.getElementById("love-text").textContent = pickFromSeed(loveTexts, seedLove);
+
+    document.getElementById("work-stars").innerHTML = renderStars(starsFromSeed(seedWork));
+    document.getElementById("work-text").textContent = pickFromSeed(workTexts, seedWork);
+
+    // ラッキー要素
+    const color = pickFromSeed(luckyColors, seedColor);
+    document.getElementById("lucky-color").innerHTML =
+      `<span class="color-swatch" style="background:${color.hex};color:${color.hex}"></span>${color.name}`;
+    document.getElementById("lucky-item").textContent = pickFromSeed(luckyItems, seedItem);
+    document.getElementById("lucky-number").textContent = Math.floor(seededRandom(seedNum) * 99) + 1;
+    document.getElementById("lucky-direction").textContent = pickFromSeed(directions, seedDir);
+
+    // 表示切り替え
+    inputCard.style.display = "none";
+    resultCard.style.display = "block";
+    resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  backBtn.addEventListener("click", () => {
+    resultCard.style.display = "none";
+    inputCard.style.display = "block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+</script>
+</body>
+</html>
